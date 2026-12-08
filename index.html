@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кролик-Абобус C-137 🐰🔫</title>
+<style>
+  :root {
+    --bg: #0d0b14;
+    --card: #181526;
+    --accent: #a855f7;
+    --portal: #39ff14;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --user-msg: #6d28d9;
+    --bot-msg: #252138;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+  body {
+    background: radial-gradient(circle at top, #1f1638 0%, var(--bg) 75%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+  }
+  .app {
+    width: 100%;
+    max-width: 500px;
+    background: var(--card);
+    border: 1px solid rgba(57, 255, 20, 0.35);
+    border-radius: 26px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(57, 255, 20, 0.12);
+    display: flex;
+    flex-direction: column;
+    height: 92vh;
+    max-height: 860px;
+    overflow: hidden;
+  }
+  .top-bar {
+    padding: 12px 16px;
+    background: rgba(13, 11, 20, 0.75);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .dimension-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--portal);
+    background: rgba(57, 255, 20, 0.12);
+    border: 1px solid rgba(57, 255, 20, 0.4);
+    padding: 5px 10px;
+    border-radius: 99px;
+  }
+  .mem-btn {
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    color: #e9d5ff;
+    padding: 6px 11px;
+    border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .stage {
+    position: relative;
+    height: 255px;
+    background: radial-gradient(circle at center, #261d42 0%, #131020 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .portal-ring {
+    position: absolute;
+    width: 185px;
+    height: 185px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #39ff14, #15803d, #a3e635, #166534, #39ff14);
+    opacity: 0.18;
+    filter: blur(6px);
+    animation: spinPortal 8s linear infinite;
+    transition: all 0.4s ease;
+    pointer-events: none;
+  }
+  .stage.portal-active .portal-ring {
+    width: 245px;
+    height: 245px;
+    opacity: 0.85;
+    filter: blur(2px);
+    animation: spinPortal 1.2s linear infinite;
+    box-shadow: 0 0 45px #39ff14;
+  }
+  @keyframes spinPortal { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .rabbit-wrapper { position: relative; z-index: 2; cursor: pointer; transition: transform 0.2s; }
+  .rabbit-wrapper:active { transform: scale(0.92); }
+  .rabbit-wrapper.portal-jump { animation: portalJump 0.9s ease-in-out; }
+  @keyframes portalJump {
+    0% { transform: scale(1) rotate(0deg); opacity: 1; }
+    45% { transform: scale(0) rotate(360deg); opacity: 0; }
+    55% { transform: scale(0) rotate(-360deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .talking .ear-left { animation: wiggleLeft 0.3s infinite alternate; transform-origin: 58px 65px; }
+  .talking .ear-right { animation: wiggleRight 0.3s infinite alternate; transform-origin: 92px 65px; }
+  .talking .mouth-closed { display: none; }
+  .talking .mouth-open { display: block !important; animation: talkMouth 0.2s infinite alternate; }
+  @keyframes wiggleLeft { from { transform: rotate(-5deg); } to { transform: rotate(10deg); } }
+  @keyframes wiggleRight { from { transform: rotate(5deg); } to { transform: rotate(-10deg); } }
+  @keyframes talkMouth { from { transform: scaleY(0.7); transform-origin: 75px 104px; } to { transform: scaleY(1.3); transform-origin: 75px 104px; } }
+  .float-emoji { position: absolute; font-size: 26px; z-index: 10; pointer-events: none; animation: floatUp 1.1s ease-out forwards; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-75px) scale(1.3); } }
+  .actions-bar { position: relative; z-index: 3; display: flex; gap: 8px; margin-top: 6px; }
+  .act-btn {
+    background: rgba(24, 21, 38, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+    padding: 6px 11px;
+    border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .act-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .act-btn.portal-gun { border-color: rgba(57, 255, 20, 0.6); color: #bbf7d0; background: rgba(21, 128, 61, 0.35); font-weight: 600; }
+  .chat { flex: 1; padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; user-select: text; }
+  .msg { max-width: 84%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+  .msg.bot { background: var(--bot-msg); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.user { background: var(--user-msg); align-self: flex-end; border-bottom-right-radius: 4px; color: #fff; }
+  .msg.portal-event { align-self: center; background: rgba(57, 255, 20, 0.12); border: 1px dashed rgba(57, 255, 20, 0.5); color: #bbf7d0; font-size: 12.5px; text-align: center; max-width: 92%; }
+  .typing { font-size: 11.5px; color: var(--muted); padding: 0 18px 6px; height: 20px; font-style: italic; }
+  .input-area { padding: 12px; background: rgba(13, 11, 20, 0.85); border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; gap: 8px; }
+  input[type="text"] { flex: 1; background: #252138; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 11px 14px; color: #fff; font-size: 14px; outline: none; user-select: text; }
+  button.send { background: var(--accent); color: #fff; border: none; border-radius: 14px; padding: 0 16px; font-weight: 600; cursor: pointer; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); justify-content: center; align-items: center; padding: 15px; z-index: 100; }
+  .modal { background: var(--card); border: 1px solid var(--accent); border-radius: 20px; padding: 20px; width: 100%; max-width: 430px; }
+  .modal h2 { font-size: 17px; margin-bottom: 6px; }
+  .modal p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .mem-list { max-height: 170px; overflow-y: auto; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .mem-item { background: #252138; padding: 8px 12px; border-radius: 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mem-item button { background: none; border: none; color: #f87171; cursor: pointer; font-size: 14px; }
+  .add-mem { display: flex; gap: 8px; margin-bottom: 14px; }
+  .modal-actions { display: flex; justify-content: space-between; }
+  .btn-secondary { background: #374151; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; }
+  .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <div class="dimension-badge" id="dimBadge">🌀 Измерение C-137</div>
+    <button class="mem-btn" onclick="openModal()">🧠 Память (<span id="memCount">0</span>)</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="portal-ring"></div>
+    <div class="rabbit-wrapper" id="rabbitWrap" onclick="pokeRabbit()" title="Тыкни в кролика!">
+      <svg width="145" height="145" viewBox="0 0 150 150">
+        <g class="ear-left">
+          <ellipse cx="54" cy="36" rx="12" ry="33" fill="#f3f4f6" transform="rotate(-10 54 36)"/>
+          <ellipse cx="54" cy="36" rx="6" ry="22" fill="#f472b6" transform="rotate(-10 54 36)"/>
+        </g>
+        <g class="ear-right">
+          <ellipse cx="96" cy="36" rx="12" ry="33" fill="#f3f4f6" transform="rotate(10 96 36)"/>
+          <ellipse cx="96" cy="36" rx="6" ry="22" fill="#f472b6" transform="rotate(10 96 36)"/>
+        </g>
+        <circle cx="75" cy="90" r="39" fill="#f3f4f6"/>
+        <ellipse cx="53" cy="96" rx="6" ry="3.5" fill="#f472b6" opacity="0.45"/>
+        <ellipse cx="97" cy="96" rx="6" ry="3.5" fill="#f472b6" opacity="0.45"/>
+        <circle cx="61" cy="82" r="5" fill="#1f2937"/>
+        <circle cx="89" cy="82" r="5" fill="#1f2937"/>
+        <circle cx="62.5" cy="80.5" r="1.8" fill="#fff"/>
+        <circle cx="90.5" cy="80.5" r="1.8" fill="#fff"/>
+        <polygon points="70,93 80,93 75,99" fill="#f472b6"/>
+        <path class="mouth-closed" d="M 66 104 Q 75 110 84 104" stroke="#1f2937" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <ellipse class="mouth-open" cx="75" cy="106" rx="7.5" ry="9" fill="#be185d" style="display:none;"/>
+      </svg>
+    </div>
+    <div class="actions-bar">
+      <button class="act-btn" onclick="petRabbit()">🖐 Погладить</button>
+      <button class="act-btn" onclick="feedPickle()">🥒 Огурчик Рик</button>
+      <button class="act-btn portal-gun" onclick="shootPortalGun()">🔫 Портал</button>
+    </div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="typing" id="typing"></div>
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="Напиши кролику, Даша..." onkeypress="if(event.key==='Enter') sendMessage()">
+    <button class="send" id="sendBtn" onclick="sendMessage()">Отправить</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2>🧠 Чертоги разума кролика</h2>
+    <p>Всё, что записано здесь, кролик помнит всегда и использует в разговоре с Дашей:</p>
+    <div class="mem-list" id="memList"></div>
+    <div class="add-mem">
+      <input type="text" id="newMemInput" placeholder="Добавить новое воспоминание...">
+      <button class="send" onclick="addMemory()">+</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="clearChat()">Очистить чат</button>
+      <button class="btn-secondary" onclick="closeModal()">Закрыть</button>
+    </div>
+  </div>
+</div>
+<script>
+  const SECRET_PASS = 'чмошникджерри';
+
+  const lockScreen = document.createElement('div');
+  lockScreen.id = 'lockScreen';
+  lockScreen.style.cssText = 'position:fixed;inset:0;background:radial-gradient(circle at top,#1f1638 0%,#0d0b14 80%);z-index:9999;display:flex;justify-content:center;align-items:center;padding:20px;';
+  lockScreen.innerHTML = `
+    <div style="background:#181526;border:1px solid #39ff14;border-radius:24px;padding:28px 24px;max-width:360px;width:100%;text-align:center;box-shadow:0 0 40px rgba(57,255,20,0.2);">
+      <div style="font-size:48px;margin-bottom:10px;">🌀🐰</div>
+      <h2 style="color:#fff;font-size:19px;margin-bottom:8px;">Портал C-137 закрыт</h2>
+      <p style="color:#9ca3af;font-size:13px;margin-bottom:18px;">Введи секретный пароль, чтобы разбудить кролика (только для Даши):</p>
+      <input type="text" id="passInput" placeholder="Кодовое слово..." style="width:100%;background:#252138;border:1px solid rgba(57,255,20,0.4);border-radius:12px;padding:12px;color:#fff;font-size:14px;text-align:center;outline:none;margin-bottom:12px;">
+      <button id="unlockBtn" style="width:100%;background:#a855f7;color:#fff;border:none;border-radius:12px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;">Открыть портал 🔫</button>
+      <div id="passError" style="color:#f87171;font-size:12px;margin-top:10px;height:16px;"></div>
+    </div>
+  `;
+  document.body.appendChild(lockScreen);
+
+  function checkPass() {
+    const val = document.getElementById('passInput').value.trim().toLowerCase();
+    if (val === SECRET_PASS.toLowerCase()) {
+      localStorage.setItem('dasha_unlocked', 'true');
+      lockScreen.style.display = 'none';
+    } else {
+      document.getElementById('passError').textContent = 'Неверный пароль! Доступ только для своего абобуса 🚫';
+    }
+  }
+
+  if (localStorage.getItem('dasha_unlocked') === 'true') {
+    lockScreen.style.display = 'none';
+  }
+  document.getElementById('unlockBtn').onclick = checkPass;
+  document.getElementById('passInput').onkeypress = (e) => { if (e.key === 'Enter') checkPass(); };
+
+  // ВАЖНО: Теперь путь для Vercel
+  const API_URL = '/api/chat';
+
+  const SECRET_MEMORIES = [
+    "Хозяйку зовут Даша, она крутая и с отличным чувством юмора.",
+    "Локальный мем (использовать очень редко и только к месту): 'я не буду тебе спамить, честно'.",
+    "Локальный мем (использовать очень редко и только к месту): 'я как дипсик, только глупее и милее'."
+  ];
+
+  const DIMENSIONS = [
+    { code: "C-137", desc: "Родная вселенная, где Даша — главный абобус" },
+    { code: "J19ζ7", desc: "Вселенная, где все едят какашки, кроме Даши — она королева" },
+    { code: "35-C", desc: "Измерение гигантских плюшевых кроликов и бесконечных мемов" },
+    { code: "C-500A", desc: "Мир, где Дипсик работает на кролика, а не наоборот" },
+    { code: "Cronenberg-9", desc: "Вселенная мутантов, но у Даши даже тут идеальный вайб" },
+    { code: "Blender-Dim", desc: "Измерение, где вместо воздуха летают огурчики Рики" },
+    { code: "X-420", desc: "Реальность, где кролик честно не спамит (но это не точно)" },
+    { code: "Boob-World", desc: "Легендарный Мир Сисек из Рика и Морти, куда Рик вечно пытался свалить" }
+  ];
+
+  if (localStorage.getItem('dasha_rabbit_v6') !== 'true') {
+    localStorage.removeItem('dasha_rabbit_memories');
+    localStorage.removeItem('dasha_rabbit_history');
+    localStorage.setItem('dasha_rabbit_v6', 'true');
+  }
+
+  let memories = JSON.parse(localStorage.getItem('dasha_rabbit_memories')) || [];
+  let history = JSON.parse(localStorage.getItem('dasha_rabbit_history')) || [];
+  let pokeCount = 0;
+
+  const chatEl = document.getElementById('chat');
+  const typingEl = document.getElementById('typing');
+  const rabbitWrap = document.getElementById('rabbitWrap');
+  const stageEl = document.getElementById('stage');
+  const dimBadge = document.getElementById('dimBadge');
+  const sendBtn = document.getElementById('sendBtn');
+  const userInput = document.getElementById('userInput');
+
+  function saveState() {
+    localStorage.setItem('dasha_rabbit_memories', JSON.stringify(memories));
+    localStorage.setItem('dasha_rabbit_history', JSON.stringify(history.slice(-24)));
+    document.getElementById('memCount').textContent = memories.length;
+  }
+
+  function spawnEmoji(emoji) {
+    const el = document.createElement('div');
+    el.className = 'float-emoji';
+    el.textContent = emoji;
+    el.style.left = (35 + Math.random() * 30) + '%';
+    el.style.top = '45%';
+    stageEl.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+
+  function appendMessage(text, sender) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + sender;
+    div.textContent = text;
+    chatEl.appendChild(div);
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
+  function startTalking() { rabbitWrap.classList.add('talking'); }
+  function stopTalking() { rabbitWrap.classList.remove('talking'); }
+
+  function botSpeak(text) {
+    history.push({ role: 'assistant', content: text });
+    saveState();
+    startTalking();
+    appendMessage(text, 'bot');
+    setTimeout(stopTalking, 1800);
+  }
+
+  async function askAI(userActionOrText, isEvent = false) {
+    sendBtn.disabled = true;
+    typingEl.textContent = 'Кролик шевелит ушами и думает...';
+    startTalking();
+
+    const allMemories = [...SECRET_MEMORIES, ...memories];
+
+    const systemPrompt =
+      "Ты — виртуальный кролик-компаньон, созданный специально для девушки по имени Даша.\n" +
+      "Твой характер: добрый и душевный бро, но при этом саркастичный тролль с лёгким чёрным юмором, обожаешь мультсериал «Рик и Морти» (иногда вставляешь отсылки на порталы, Рика, Морти, мультивселенную, огурчика Рика, Мисиксов и т.д.).\n" +
+      "Сейчас вы находитесь в: " + dimBadge.textContent + ".\n" +
+      "Факты и воспоминания о Даше:\n" +
+      allMemories.map(m => "- " + m).join("\n") + "\n\n" +
+      "СТРОГИЕ ПРАВИЛА:\n" +
+      "1. НИКОГДА не поздравляй с днём рождения и не упоминай др.\n" +
+      "2. Внимательно следи за контекстом диалога и отвечай чётко по делу, остроумно и живо.\n" +
+      "3. Не повторяй свои прошлые фразы и не зацикливайся на одних и тех же шутках.\n" +
+      "4. Локальные мемы ('я как дипсик только глупее и милее', 'я не буду тебе спамить, честно', 'абобус') используй редко и только если идеально подходит по смыслу.\n" +
+      "5. Пиши коротко (1-3 предложения), без занудства.";
+
+    const messagesPayload = [
+      { role: 'system', content: systemPrompt },
+      ...history.slice(-12)
+    ];
+
+    if (isEvent) {
+      messagesPayload.push({
+        role: 'user',
+        content: "[Действие Даши на экране: " + userActionOrText + ". Отреагируй на это в своём стиле!]"
+      });
+    }
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          messages: messagesPayload
+        })
+      });
+
+      if (!response.ok) {
+        const errData = await response.text();
+        throw new Error('Ошибка ' + response.status + ': ' + errData);
+      }
+
+      const data = await response.json();
+      const reply = data.choices[0].message.content.trim();
+      botSpeak(reply);
+    } catch (e) {
+      appendMessage("⚠️ Ошибка связи (" + e.message + ").", 'bot');
+    } finally {
+      typingEl.textContent = '';
+      sendBtn.disabled = false;
+      setTimeout(stopTalking, 1500);
+    }
+  }
+
+  function pokeRabbit() {
+    pokeCount++;
+    spawnEmoji(pokeCount % 3 === 0 ? '💢' : '👀');
+    askAI("Даша ткнула тебя пальцем в нос (уже " + pokeCount + " раз)", true);
+  }
+
+  function petRabbit() {
+    spawnEmoji('💖');
+    setTimeout(() => spawnEmoji('✨'), 200);
+    askAI("Даша ласково погладила тебя за ушком", true);
+  }
+
+  function feedPickle() {
+    spawnEmoji('🥒');
+    setTimeout(() => spawnEmoji('🧪'), 250);
+    askAI("Даша покормила тебя Огурчиком Риком из гаража", true);
+  }
+
+  function shootPortalGun() {
+    if (stageEl.classList.contains('portal-active')) return;
+    stageEl.classList.add('portal-active');
+    rabbitWrap.classList.add('portal-jump');
+    spawnEmoji('🔫');
+    setTimeout(() => spawnEmoji('🌀'), 200);
+    const dim = DIMENSIONS[Math.floor(Math.random() * DIMENSIONS.length)];
+    setTimeout(() => {
+      dimBadge.textContent = '🌀 Измерение ' + dim.code;
+      appendMessage('🔫 ПШШШ! Портальная пушка перенесла вас в измерение ' + dim.code + ': «' + dim.desc + '»', 'portal-event');
+    }, 450);
+    setTimeout(() => {
+      stageEl.classList.remove('portal-active');
+      rabbitWrap.classList.remove('portal-jump');
+      askAI("Вы прыгнули через портальную пушку в измерение " + dim.code + " (" + dim.desc + "). Прокомментируй это Даше.", true);
+    }, 1000);
+  }
+
+  function initChat() {
+    saveState();
+    if (history.length === 0) {
+      const welcome = "Опа, портал схлопнулся, и я теперь живу у тебя в браузере, Даша! 🐰 Я как дипсик, только глупее, милее и с пушистыми ушами. Обещаю, я не буду тебе спамить, честно... ну, если не будешь тыкать мне в нос. Чё поделаем?";
+      botSpeak(welcome);
+    } else {
+      history.forEach(m => appendMessage(m.content, m.role === 'user' ? 'user' : 'bot'));
+    }
+  }
+
+  async function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+    userInput.value = '';
+    appendMessage(text, 'user');
+    history.push({ role: 'user', content: text });
+    saveState();
+
+    if (text.toLowerCase().startsWith('запомни')) {
+      const fact = text.replace(/^запомни[:\s,-]*/i, '').trim();
+      if (fact) { memories.push(fact); saveState(); }
+    }
+
+    await askAI(text, false);
+  }
+
+  function openModal() { renderMemories(); document.getElementById('modalBg').style.display = 'flex'; }
+  function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
+  function renderMemories() {
+    const list = document.getElementById('memList');
+    list.innerHTML = '';
+    if (memories.length === 0) {
+      list.innerHTML = '<div style="color:#9ca3af;font-size:12.5px;padding:8px;">Пока пусто — напиши в чат «Запомни...» или добавь факт ниже!</div>';
+      return;
+    }
+    memories.forEach((m, index) => {
+      const item = document.createElement('div');
+      item.className = 'mem-item';
+      const span = document.createElement('span');
+      span.textContent = m;
+      const btn = document.createElement('button');
+      btn.textContent = '✕';
+      btn.onclick = () => { memories.splice(index, 1); saveState(); renderMemories(); };
+      item.appendChild(span);
+      item.appendChild(btn);
+      list.appendChild(item);
+    });
+  }
+  function addMemory() {
+    const inp = document.getElementById('newMemInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    memories.push(val);
+    inp.value = '';
+    saveState();
+    renderMemories();
+  }
+  function clearChat() {
+    if (confirm('Очистить переписку с кроликом? (Воспоминания останутся)')) {
+      history = [];
+      saveState();
+      chatEl.innerHTML = '';
+      closeModal();
+      initChat();
+    }
+  }
+
+  initChat();
+</script>
+</body>
+</html>

@@ -11,14 +11,14 @@ export default async function handler(req, res) {
     const messages = body.messages || [];
 
     const systemMessage = {
-      role: 'system',
-      content: 'You are a helpful assistant. Always answer in Russian.'
-    };
+  role: 'system',
+  content: 'Ты — кролик-компаньон. Отвечай коротко, с юмором, без лишних вопросов. Ты не психолог и не ассистент.'
+};
 
     const payload = {
       model: 'openai',
       messages: [systemMessage, ...messages],
-      temperature: 0.85,
+      temperature: 1.1,
       max_tokens: 250
     };
 
